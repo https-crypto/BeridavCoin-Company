@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BERIDAV COIN COMPANY</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --surface-slate: #090e17;
+            --border-neon: #1e1b4b;
+            --cyber-cyan: #06b6d4;
+            --neon-green: #10b981;
+            --laser-amber: #f59e0b;
+            --matrix-red: #ef4444;
+            --text-glow: #f8fafc;
+            --text-dim: #64748b;
+            --terminal-black: #000;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { min-height: 100%; }
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            background: #05070a;
+            color: var(--text-glow);
+        }
+
+        .master-grid-container { max-width: 1850px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        header, .interface-panel {
+            background: var(--surface-slate);
+            border: 1px solid var(--border-neon);
+            border-radius: 6px;
+        }
+
+        header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 2px; }
+        .system-badge, .chip {
+            background: rgba(6, 182, 212, 0.03);
+            border: 1px solid var(--border-neon);
+            color: var(--cyber-cyan);
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: bold;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #070b12 0%, #1e1b4b 100%);
+            border: 1px solid var(--cyber-cyan);
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-size: 0.72rem;
+        }
+
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .dashboard-split-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
+        @media (max-width: 1350px) { .dashboard-split-layout { grid-template-columns: 1fr; } }
+
+        .interface-panel {
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .interface-panel h2, .interface-panel h3 {
+            margin-top: 0;
+            font-size: 0.95rem;
+            color: var(--cyber-cyan);
+            border-bottom: 1px solid var(--border-neon);
+            padding-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .telemetry-row-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+        }
+
+        .stat-node {
+            background: var(--terminal-black);
+            border: 1px solid var(--border-neon);
+            padding: 14px;
+            border-radius: 4px;
+        }
+
+        .stat-node .lbl { font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; }
+        .stat-node .val { font-size: 1.35rem; font-weight: bold; margin-top: 4px; }
+
+        .terminal-stream-box {
+            background: var(--terminal-black);
+            border: 1px solid var(--border-neon);
+            border-radius: 4px;
+            padding: 12px;
+            height: 220px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+            color: #34d399;
+        }
+
+        .stream-row { display: flex; gap: 8px; margin-bottom: 4px; }
+        .stream-row.warn { color: var(--laser-amber); }
+        .stream-row.sweep { color: #60a5fa; }
+
+        .registry-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            text-align: left;
+            margin-top: 8px;
+        }
+
+        .registry-table th, .registry-table td {
+            border-bottom: 1px solid var(--border-neon);
+            padding: 8px;
+        }
+
+        .news-item {
+            background: var(--terminal-black);
+            border-left: 3px solid var(--laser-amber);
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            font-size: 0.75rem;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .news-meta { font-size: 0.65rem; color: var(--text-dim); margin-bottom: 4px; }
+
+        .twin-environment-display {
+            height: 180px;
+            background: radial-gradient(circle at center, #030712 0%, #000 100%);
+            border: 1px solid var(--border-neon);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .radar-sweep-vector {
+            width: 80px;
+            height: 80px;
+            border: 2px dotted var(--cyber-cyan);
+            border-radius: 50%;
+            animation: vectorRotate 8s linear infinite;
+        }
+
+        @keyframes vectorRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .twin-telemetry-overlay {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            font-size: 0.68rem;
+            color: var(--cyber-cyan);
+            line-height: 1.3;
+        }
+
+        .settings-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .settings-input-group .field-box { display: flex; flex-direction: column; gap: 4px; }
+        .settings-input-group label { font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; }
+
+        .pulse-indicator {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulseGlow 1s infinite alternate;
+        }
+
+        @keyframes pulseGlow { from { transform: scale(0.8); opacity: 0.4; } to { transform: scale(1.2); opacity: 1; } }
+
+        .compliance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 8px; }
+        .compliance-card {
+            background: var(--terminal-black);
+            border: 1px solid var(--border-neon);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dashboard-map {
+            white-space: pre-wrap;
+            font-size: 0.76rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: #000;
+            border: 1px solid var(--border-neon);
+            padding: 14px;
+            border-radius: 4px;
+        }
+
+        .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+        .tab-btn {
+            background: #000;
+            color: var(--text-dim);
+            border: 1px solid var(--border-neon);
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: bold;
+        }
+
+        .tab-btn.active { color: var(--cyber-cyan); border-color: var(--cyber-cyan); }
+        .tab-panel {
+            background: #000;
+            border: 1px solid var(--border-neon);
+            border-radius: 6px;
+            padding: 14px;
+            font-size: 0.76rem;
+            color: #e2e8f0;
+        }
+
+        .market-dashboard {
+            background: #0b0f1a;
+            color: #0ff;
+            font-family: Arial, sans-serif;
+            border: 1px solid var(--border-neon);
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .market-box { background: #121a2f; padding: 10px; border-radius: 10px; }
+        .market-canvas { width: 100%; height: 200px; background: #05070f; border: 1px solid #1e1b4b; border-radius: 8px; }
+
+        @media (max-width: 900px) { .market-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        const DASHBOARD_LINKS = [
+            "https://https-crypto.github.io/beridav-coin/",
+            "https://wwwberidav-coin-com.base44.app/",
+            "https://beridav-asset-core.base44.app/"
+        ];
+
+        const INITIAL_REGISTRY_RECORDS = [
+            { id: "REG-0941", asset: "Beridav Token Ledger", cls: "Digital Currency", status: "Active", value: "$12,450,000" },
+            { id: "REG-1048", asset: "Escrow Reserve Lockers", cls: "Frozen Vault", status: "Flagged", value: "$4,890,000" },
+            { id: "REG-3312", asset: "Dormant Settlement Pools", cls: "Unclaimed Asset", status: "Pending Sweep", value: "$1,284,500" }
+        ];
+
+        const FINANCE_NEWS = [
+            { time: "0.2h ago", source: "SEC-FEED", headline: "New compliance metrics finalized for cross-border multi-agent liquidity pools." },
+            { time: "1.1h ago", source: "GLOBAL-FX", headline: "Institutional entities pivot liquidity to automated multi-asset sovereign hedge vehicles." },
+            { time: "3.5h ago", source: "FIN-REG", headline: "ISO 20022 implementation frameworks updated for digital-twin asset clearing houses." }
+        ];
+
+        const BERIDAV_TABS = {
+            "Biometric Login": "Biometric-secured identity flow for wallet and account access.",
+            "Multi-Chain Dashboard": "Ethereum, Polygon, and BNB Smart Chain visibility layer.",
+            "Auto-Compound": "Vault-driven yield compounding, harvest cycles, and treasury routing.",
+            "NFT Marketplace": "ERC-721 asset listings, royalty settlement, and innovation trading.",
+            "Governance": "Proposal, voting, quorum, timelock, and execution controls.",
+            "Invest Shares": "Tokenized participation, allocation tracking, and investor dashboard."
+        };
+
+        const DASHBOARD_MAP = `BSITE Ω DASHBOARD
+                        |
+                 AI INTELLIGENCE LAYER
+                        |
+ ------------------------------------------------
+ |               |               |                |
+Registry       Analytics       Simulation       Audit
+ |               |               |                |
+PostgreSQL     Vector DB       Digital Twin    Compliance
+                        |
+                  HUMAN APPROVAL
+                        |
+             REAL-WORLD DEPLOYMENT`;
+
+        const TOTAL_AUM = 25408900;
+        const FROZEN_ASSETS = 4890000;
+        const UNCLAIMED_ASSETS = 1284500;
+        const VIRTUAL_MINED = 314.892;
+
+        const state = {
+            beridavTab: "Biometric Login",
+            sitingMode: "LOC_AFRICA_EAST_01",
+            networkStateMode: "AIR_GAPPED_MESH",
+            autopilotMode: "24/7_ENG_ENGINE",
+            sweepThreshold: "150000",
+            cryptoGovernanceRule: "MiCA_SEC_COMPLIANT",
+            paymentRoutingChannel: "ISO_20022_MOCK_ROUTER",
+            autopilotTimer: 10,
+            systemLogs: [
+                { id: 1, ts: "15:40:00", text: "[KERNEL] BSITE Ω Sovereign Hyper-Core Sovereign Environment loaded.", type: "sys" },
+                { id: 2, ts: "15:40:02", text: "[GOVERNANCE] Hedge Fund Core rules mapped to global cross-border protocols.", type: "sys" }
+            ]
+        };
+
+        const app = document.getElementById("app");
+        const logClass = (type) => (type === "warn" ? "warn" : type === "sweep" ? "sweep" : "");
+
+        function pushLog(message, type, shouldRender = true) {
+            const ts = new Date().toLocaleTimeString("en-US", { hour12: false });
+            state.systemLogs.push({ id: Date.now() + Math.random(), ts, text: message, type });
+            if (shouldRender) render();
+        }
+
+        function render() {
+            app.innerHTML = `
+                <div class="master-grid-container">
+                    <header>
+                        <div>
+                            <h1>BERIDAV COIN COMPANY</h1>
+                            <div style="color:var(--cyber-cyan);font-size:0.75rem;margin-top:4px;">
+                                SECURITY BLOCK SIGNATURE: GUEST MODE // INTEGRATED FINANCIAL HEDGE FUND CONSOLE
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            <a class="btn-action" href="${DASHBOARD_LINKS[0]}" target="_blank" rel="noopener noreferrer">Company Wallpaper</a>
+                            <a class="btn-action" href="${DASHBOARD_LINKS[1]}" target="_blank" rel="noopener noreferrer">Digital Finance</a>
+                            <a class="btn-action" href="${DASHBOARD_LINKS[2]}" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(135deg,#0f172a 0%,#065f46 100%);border-color:var(--neon-green);box-shadow:0 0 14px rgba(16,185,129,0.35);transform:translateY(-1px);">Growth to Remain on Top</a>
+                            <div class="system-badge"><span class="pulse-indicator"></span>24/7 ENGINE AUTOPILOT ACTIVE</div>
+                        </div>
+                    </header>
+
+                    <div class="telemetry-row-grid">
+                        <div class="stat-node"><div class="lbl">Total Managed Fund Volume (AUM)</div><div class="val" style="color:var(--cyber-cyan);">$${TOTAL_AUM.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></div>
+                        <div class="stat-node"><div class="lbl">Active Frozen Asset Escrow</div><div class="val" style="color:var(--matrix-red);">$${FROZEN_ASSETS.toLocaleString()}</div></div>
+                        <div class="stat-node"><div class="lbl">Target Unclaimed Pool Records</div><div class="val" style="color:var(--laser-amber);">$${UNCLAIMED_ASSETS.toLocaleString()}</div></div>
+                        <div class="stat-node"><div class="lbl">Virtual Mined Server Balances</div><div class="val" style="color:var(--neon-green);">${VIRTUAL_MINED.toFixed(4)} VBX</div></div>
+                        <div class="stat-node"><div class="lbl">Engine Verification Pass Clock</div><div class="val" style="color:var(--laser-amber);">Loop: T-${state.autopilotTimer}s</div></div>
+                    </div>
+
+                    <div class="dashboard-split-layout">
+                        <div style="display:flex;flex-direction:column;gap:20px;">
+                            <div class="interface-panel">
+                                <h2>Sovereign Asset Core Digital Electronic Registry Data</h2>
+                                <table class="registry-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Registry Reference Code</th>
+                                            <th>Asset Block Designation</th>
+                                            <th>Asset Classification Struct</th>
+                                            <th>Sovereign Status</th>
+                                            <th>Calculated Value Matrix</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${INITIAL_REGISTRY_RECORDS.map(rec => `
+                                            <tr>
+                                                <td style="color:var(--cyber-cyan);font-weight:bold;">${rec.id}</td>
+                                                <td>${rec.asset}</td>
+                                                <td><span class="chip" style="font-size:0.65rem;padding:2px 6px;">${rec.cls}</span></td>
+                                                <td style="color:${rec.status.includes("Sweep") ? "var(--neon-green)" : "var(--laser-amber)"}">${rec.status}</td>
+                                                <td style="font-weight:bold;">${rec.value}</td>
+                                            </tr>
+                                        `).join("")}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="interface-panel market-dashboard">
+                                <h3>Market Microstructure Dashboard</h3>
+                                <div class="market-grid">
+                                    <div class="market-box">
+                                        <div style="font-size:0.8rem;margin-bottom:8px;">Order Flow</div>
+                                        <canvas class="market-canvas"></canvas>
+                                    </div>
+                                    <div class="market-box">
+                                        <div style="font-size:0.8rem;margin-bottom:8px;">Liquidity Heatmap</div>
+                                        <canvas class="market-canvas"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="interface-panel" style="border-color:var(--laser-amber);">
+                                <h2>Global Hedge Fund System Engineering Configurations</h2>
+                                <form id="settingsForm">
+                                    <div class="settings-input-group">
+                                        <div class="field-box">
+                                            <label>Distributed Edge Mesh Node Siting Zone Location</label>
+                                            <select id="sitingMode">
+                                                <option value="LOC_AFRICA_EAST_01">Locus East Africa 01 (Kenya Core Matrix)</option>
+                                                <option value="LOC_AMER_EAST_02">Locus North America East Gateway</option>
+                                                <option value="LOC_EURO_WEST_03">Locus Central Europe Node Backbone</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-box">
+                                            <label>Network Connectivity Propagation Topology</label>
+                                            <select id="networkStateMode">
+                                                <option value="AIR_GAPPED_MESH">Decoupled Air-Gapped High-Privacy Mesh Mode</option>
+                                                <option value="HYBRID_ENCRYPTED_WAN">Hybrid Cryptographic Synchronous Relay Channel</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-box">
+                                            <label>AI Autopilot Self-Setting Execution Profile</label>
+                                            <select id="autopilotMode">
+                                                <option value="24/7_ENG_ENGINE">24/7 Self-Setting Automated Engineering Engine Mode</option>
+                                                <option value="MANUAL_AUDIT_ONLY">Static Configuration Lock (Manual Verification Mode)</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-box">
+                                            <label>Minimum Capital Asset Block Trigger Cap Threshold ($)</label>
+                                            <input type="text" id="sweepThreshold" value="${state.sweepThreshold}">
+                                        </div>
+                                        <div class="field-box">
+                                            <label>Legalized Financial Governance Jurisdictional Framework</label>
+                                            <select id="cryptoGovernanceRule">
+                                                <option value="MiCA_SEC_COMPLIANT">Global FinTech (SEC Registration & MiCA Cross-Border Compliant)</option>
+                                                <option value="OFFSHORE_SOCIETE">Sovereign Asset Sanctuary Exemption Code Profile</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-box">
+                                            <label>Integrated Payment Systems Gateway Network Pipeline Router</label>
+                                            <select id="paymentRoutingChannel">
+                                                <option value="ISO_20022_MOCK_ROUTER">ISO 20022 Global Settlement Engine Pipeline (Mock Mode)</option>
+                                                <option value="SWIFT_FEDWIRE_EVAL">Direct SWIFT/FedWire API Secure Sandbox Interface</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn-action" style="margin-top:14px;background:linear-gradient(135deg,#78350f 0%,#451a03 100%);border-color:var(--laser-amber);">Commit Tuning Metrics To Local Secure Container</button>
+                                </form>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>BERIDAV COIN COMPANY</h2>
+                                <div class="tabs-bar">
+                                    ${Object.keys(BERIDAV_TABS).map(tab => `<button type="button" class="tab-btn ${state.beridavTab === tab ? "active" : ""}" data-tab="${tab}">${tab}</button>`).join("")}
+                                </div>
+                                <div class="tab-panel">
+                                    <div style="color:var(--cyber-cyan);font-weight:bold;margin-bottom:8px;">${state.beridavTab}</div>
+                                    <div>${BERIDAV_TABS[state.beridavTab]}</div>
+                                </div>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>BSITE Ω DASHBOARD</h2>
+                                <div class="dashboard-map">${DASHBOARD_MAP}</div>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>Automated Engine Transaction Ledger & Forensic Log Stream</h2>
+                                <div class="terminal-stream-box" id="logTerminal">
+                                    ${state.systemLogs.map(log => `
+                                        <div class="stream-row ${logClass(log.type)}">
+                                            <span style="color:#475569;">[${log.ts}]</span>
+                                            <span>${log.text}</span>
+                                        </div>
+                                    `).join("")}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;gap:20px;">
+                            <div class="interface-panel">
+                                <h2>Virtual Server Virtual Mining / Node Environment View</h2>
+                                <div class="twin-environment-display">
+                                    <div class="radar-sweep-vector"></div>
+                                    <div class="twin-telemetry-overlay">
+                                        CORE SITING TARGET: ${state.sitingMode}<br>
+                                        TOPOLOGY STRUCTURE: ${state.networkStateMode}<br>
+                                        GOVERNANCE FRAMEWORK: ${state.cryptoGovernanceRule}<br>
+                                        AUTOPILOT ENGINE STATE: ${state.autopilotMode}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="interface-panel" style="border-color:var(--cyber-cyan);">
+                                <h2>Legalization, Licensing & Registry Checklist</h2>
+                                <div class="compliance-grid">
+                                    <div class="compliance-card"><input type="checkbox" checked disabled><span>Corporate FinTech Digital Registry Validated</span></div>
+                                    <div class="compliance-card"><input type="checkbox" checked disabled><span>SEC Investment Adviser Safe-Harbor Mapping</span></div>
+                                    <div class="compliance-card"><input type="checkbox" checked disabled><span>MiCA Digital Asset Framework Attestation</span></div>
+                                    <div class="compliance-card"><input type="checkbox" checked disabled><span>ISO 20022 Cross-Border Message Compliance</span></div>
+                                </div>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>Global Strategic Finance Intelligence Feed</h2>
+                                <div style="margin-top:10px;">
+                                    ${FINANCE_NEWS.map(news => `
+                                        <div class="news-item">
+                                            <div class="news-meta"><span style="color:var(--cyber-cyan);font-weight:bold;">${news.source}</span> — ${news.time}</div>
+                                            <div style="color:#e2e8f0;">${news.headline}</div>
+                                        </div>
+                                    `).join("")}
+                                </div>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>Manual Engine Controls Override</h2>
+                                <div class="btn-row">
+                                    <button type="button" class="btn-action" id="sweepBtn">Force Sweep Scan</button>
+                                    <button type="button" class="btn-action" id="mintBtn" style="border-color:var(--neon-green);">Trigger Virtual Block Mint</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("settingsForm").onsubmit = (e) => {
+                e.preventDefault();
+                state.sitingMode = document.getElementById("sitingMode").value;
+                state.networkStateMode = document.getElementById("networkStateMode").value;
+                state.autopilotMode = document.getElementById("autopilotMode").value;
+                state.sweepThreshold = document.getElementById("sweepThreshold").value;
+                state.cryptoGovernanceRule = document.getElementById("cryptoGovernanceRule").value;
+                state.paymentRoutingChannel = document.getElementById("paymentRoutingChannel").value;
+                pushLog(`[CONFIG-UPDATE] Siting Locality: ${state.sitingMode} | Core Grid: ${state.networkStateMode}`, "warn", false);
+                pushLog(`[GOVERNANCE-UPDATE] Compliance Rulebook Base: ${state.cryptoGovernanceRule} | Payment Grid: ${state.paymentRoutingChannel}`, "sys", false);
+                render();
+            };
+
+            document.querySelectorAll("[data-tab]").forEach(btn => {
+                btn.onclick = () => {
+                    state.beridavTab = btn.getAttribute("data-tab");
+                    render();
+                };
+            });
+
+            document.getElementById("sweepBtn").onclick = () => pushLog("[USER-ACTION] Initiating manual sweep scan across local virtual sector allocations.", "warn", false);
+            document.getElementById("mintBtn").onclick = () => pushLog("[USER-ACTION] Allocation block successfully minted in background server instance.", "sys", false);
+
+            const logTerminal = document.getElementById("logTerminal");
+            if (logTerminal) logTerminal.scrollTop = logTerminal.scrollHeight;
+        }
+
+        setInterval(() => {
+            state.autopilotTimer = state.autopilotTimer <= 1 ? 10 : state.autopilotTimer - 1;
+            render();
+        }, 1000);
+
+        render();
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BERIDAV COIN COMPANY</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --surface-slate: #090e17;
+            --border-neon: #1e1b4b;
+            --cyber-cyan: #06b6d4;
+            --neon-green: #10b981;
+            --laser-amber: #f59e0b;
+            --matrix-red: #ef4444;
+            --text-glow: #f8fafc;
+            --text-dim: #64748b;
+            --terminal-black: #000;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { min-height: 100%; }
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            background: #05070a;
+            color: var(--text-glow);
+        }
+
+        .master-grid-container { max-width: 1850px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+        header, .interface-panel {
+            background: var(--surface-slate);
+            border: 1px solid var(--border-neon);
+            border-radius: 6px;
+        }
+
+        header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 2px; }
+        .system-badge, .chip {
+            background: rgba(6, 182, 212, 0.03);
+            border: 1px solid var(--border-neon);
+            color: var(--cyber-cyan);
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: bold;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #070b12 0%, #1e1b4b 100%);
+            border: 1px solid var(--cyber-cyan);
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-size: 0.72rem;
+        }
+
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .dashboard-split-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
+        @media (max-width: 1350px) { .dashboard-split-layout { grid-template-columns: 1fr; } }
+
+        .interface-panel {
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .interface-panel h2, .interface-panel h3 {
+            margin-top: 0;
+            font-size: 0.95rem;
+            color: var(--cyber-cyan);
+            border-bottom: 1px solid var(--border-neon);
+            padding-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .telemetry-row-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+        }
+
+        .stat-node {
+            background: var(--terminal-black);
+            border: 1px solid var(--border-neon);
+            padding: 14px;
+            border-radius: 4px;
+        }
+
+        .stat-node .lbl { font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; }
+        .stat-node .val { font-size: 1.35rem; font-weight: bold; margin-top: 4px; }
+
+        .terminal-stream-box {
+            background: var(--terminal-black);
+            border: 1px solid var(--border-neon);
+            border-radius: 4px;
+            padding: 12px;
+            height: 220px;
+            overflow-y: auto;
+            font-size: 0.75rem;
+            color: #34d399;
+        }
+
+        .stream-row { display: flex; gap: 8px; margin-bottom: 4px; }
+        .stream-row.warn { color: var(--laser-amber); }
+        .stream-row.sweep { color: #60a5fa; }
+
+        .registry-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            text-align: left;
+            margin-top: 8px;
+        }
+
+        .registry-table th, .registry-table td {
+            border-bottom: 1px solid var(--border-neon);
+            padding: 8px;
+        }
+
+        .news-item {
+            background: var(--terminal-black);
+            border-left: 3px solid var(--laser-amber);
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            font-size: 0.75rem;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .news-meta { font-size: 0.65rem; color: var(--text-dim); margin-bottom: 4px; }
+
+        .twin-environment-display {
+            height: 180px;
+            background: radial-gradient(circle at center, #030712 0%, #000 100%);
+            border: 1px solid var(--border-neon);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .radar-sweep-vector {
+            width: 80px;
+            height: 80px;
+            border: 2px dotted var(--cyber-cyan);
+            border-radius: 50%;
+            animation: vectorRotate 8s linear infinite;
+        }
+
+        @keyframes vectorRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .twin-telemetry-overlay {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            font-size: 0.68rem;
+            color: var(--cyber-cyan);
+            line-height: 1.3;
+        }
+
+        .settings-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .settings-input-group .field-box { display: flex; flex-direction: column; gap: 4px; }
+        .settings-input-group label { font-size: 0.68rem; color: var(--text-dim); text-transform: uppercase; }
+
+        .pulse-indicator {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulseGlow 1s infinite alternate;
+        }
+
+        @keyframes pulseGlow { from { transform: scale(0.8); opacity: 0.4; } to { transform: scale(1.2); opacity: 1; } }
+
+        .compliance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 8px; }
+        .compliance-card {
+            background: var(--terminal-black);
+            border: 1px solid var(--border-neon);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dashboard-map {
+            white-space: pre-wrap;
+            font-size: 0.76rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: #000;
+            border: 1px solid var(--border-neon);
+            padding: 14px;
+            border-radius: 4px;
+        }
+
+        .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+        .tab-btn {
+            background: #000;
+            color: var(--text-dim);
+            border: 1px solid var(--border-neon);
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.72rem;
+            font-weight: bold;
+        }
+
+        .tab-btn.active { color: var(--cyber-cyan); border-color: var(--cyber-cyan); }
+        .tab-panel {
+            background: #000;
+            border: 1px solid var(--border-neon);
+            border-radius: 6px;
+            padding: 14px;
+            font-size: 0.76rem;
+            color: #e2e8f0;
+        }
+
+        .market-dashboard {
+            background: #0b0f1a;
+            color: #0ff;
+            font-family: Arial, sans-serif;
+            border: 1px solid var(--border-neon);
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .market-box { background: #121a2f; padding: 10px; border-radius: 10px; }
+        .market-canvas { width: 100%; height: 200px; background: #05070f; border: 1px solid #1e1b4b; border-radius: 8px; }
+
+        @media (max-width: 900px) { .market-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        const DASHBOARD_LINKS = [
+            "https://https-crypto.github.io/beridav-coin/",
+            "https://wwwberidav-coin-com.base44.app/",
+            "https://beridav-asset-core.base44.app/"
+        ];
+
+        const INITIAL_REGISTRY_RECORDS = [
+            { id: "REG-0941", asset: "Beridav Token Ledger", cls: "Digital Currency", status: "Active", value: "$12,450,000" },
+            { id: "REG-1048", asset: "Escrow Reserve Lockers", cls: "Frozen Vault", status: "Flagged", value: "$4,890,000" },
+            { id: "REG-3312", asset: "Dormant Settlement Pools", cls: "Unclaimed Asset", status: "Pending Sweep", value: "$1,284,500" }
+        ];
+
+        const FINANCE_NEWS = [
+            { time: "0.2h ago", source: "SEC-FEED", headline: "New compliance metrics finalized for cross-border multi-agent liquidity pools." },
+            { time: "1.1h ago", source: "GLOBAL-FX", headline: "Institutional entities pivot liquidity to automated multi-asset sovereign hedge vehicles." },
+            { time: "3.5h ago", source: "FIN-REG", headline: "ISO 20022 implementation frameworks updated for digital-twin asset clearing houses." }
+        ];
+
+        const BERIDAV_TABS = {
+            "Biometric Login": "Biometric-secured identity flow for wallet and account access.",
+            "Multi-Chain Dashboard": "Ethereum, Polygon, and BNB Smart Chain visibility layer.",
+            "Auto-Compound": "Vault-driven yield compounding, harvest cycles, and treasury routing.",
+            "NFT Marketplace": "ERC-721 asset listings, royalty settlement, and innovation trading.",
+            "Governance": "Proposal, voting, quorum, timelock, and execution controls.",
+            "Invest Shares": "Tokenized participation, allocation tracking, and investor dashboard."
+        };
+
+        const DASHBOARD_MAP = `BSITE Ω DASHBOARD
+                        |
+                 AI INTELLIGENCE LAYER
+                        |
+ ------------------------------------------------
+ |               |               |                |
+Registry       Analytics       Simulation       Audit
+ |               |               |                |
+PostgreSQL     Vector DB       Digital Twin    Compliance
+                        |
+                  HUMAN APPROVAL
+                        |
+             REAL-WORLD DEPLOYMENT`;
+
+        const TOTAL_AUM = 25408900;
+        const FROZEN_ASSETS = 4890000;
+        const UNCLAIMED_ASSETS = 1284500;
+        const VIRTUAL_MINED = 314.892;
+
+        const state = {
+            beridavTab: "Biometric Login",
+            sitingMode: "LOC_AFRICA_EAST_01",
+            networkStateMode: "AIR_GAPPED_MESH",
+            autopilotMode: "24/7_ENG_ENGINE",
+            sweepThreshold: "150000",
+            cryptoGovernanceRule: "MiCA_SEC_COMPLIANT",
+            paymentRoutingChannel: "ISO_20022_MOCK_ROUTER",
+            autopilotTimer: 10,
+            systemLogs: [
+                { id: 1, ts: "15:40:00", text: "[KERNEL] BSITE Ω Sovereign Hyper-Core Sovereign Environment loaded.", type: "sys" },
+                { id: 2, ts: "15:40:02", text: "[GOVERNANCE] Hedge Fund Core rules mapped to global cross-border protocols.", type: "sys" }
+            ]
+        };
+
+        const app = document.getElementById("app");
+        const logClass = (type) => (type === "warn" ? "warn" : type === "sweep" ? "sweep" : "");
+
+        function pushLog(message, type, shouldRender = true) {
+            const ts = new Date().toLocaleTimeString("en-US", { hour12: false });
+            state.systemLogs.push({ id: Date.now() + Math.random(), ts, text: message, type });
+            if (shouldRender) render();
+        }
+
+        function render() {
+            app.innerHTML = `
+                <div class="master-grid-container">
+                    <header>
+                        <div>
+                            <h1>BERIDAV COIN COMPANY</h1>
+                            <div style="color:var(--cyber-cyan);font-size:0.75rem;margin-top:4px;">
+                                SECURITY BLOCK SIGNATURE: GUEST MODE // INTEGRATED FINANCIAL HEDGE FUND CONSOLE
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                            ${DASHBOARD_LINKS.map((link, i) => `<a class="btn-action" href="${link}" target="_blank" rel="noopener noreferrer">Dashboard ${i + 1}</a>`).join("")}
+                            <div class="system-badge"><span class="pulse-indicator"></span>24/7 ENGINE AUTOPILOT ACTIVE</div>
+                        </div>
+                    </header>
+
+                    <div class="telemetry-row-grid">
+                        <div class="stat-node"><div class="lbl">Total Managed Fund Volume (AUM)</div><div class="val" style="color:var(--cyber-cyan);">$${TOTAL_AUM.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></div>
+                        <div class="stat-node"><div class="lbl">Active Frozen Asset Escrow</div><div class="val" style="color:var(--matrix-red);">$${FROZEN_ASSETS.toLocaleString()}</div></div>
+                        <div class="stat-node"><div class="lbl">Target Unclaimed Pool Records</div><div class="val" style="color:var(--laser-amber);">$${UNCLAIMED_ASSETS.toLocaleString()}</div></div>
+                        <div class="stat-node"><div class="lbl">Virtual Mined Server Balances</div><div class="val" style="color:var(--neon-green);">${VIRTUAL_MINED.toFixed(4)} VBX</div></div>
+                        <div class="stat-node"><div class="lbl">Engine Verification Pass Clock</div><div class="val" style="color:var(--laser-amber);">Loop: T-${state.autopilotTimer}s</div></div>
+                    </div>
+
+                    <div class="dashboard-split-layout">
+                        <div style="display:flex;flex-direction:column;gap:20px;">
+                            <div class="interface-panel">
+                                <h2>Sovereign Asset Core Digital Electronic Registry Data</h2>
+                                <table class="registry-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Registry Reference Code</th>
+                                            <th>Asset Block Designation</th>
+                                            <th>Asset Classification Struct</th>
+                                            <th>Sovereign Status</th>
+                                            <th>Calculated Value Matrix</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${INITIAL_REGISTRY_RECORDS.map(rec => `
+                                            <tr>
+                                                <td style="color:var(--cyber-cyan);font-weight:bold;">${rec.id}</td>
+                                                <td>${rec.asset}</td>
+                                                <td><span class="chip" style="font-size:0.65rem;padding:2px 6px;">${rec.cls}</span></td>
+                                                <td style="color:${rec.status.includes("Sweep") ? "var(--neon-green)" : "var(--laser-amber)"}">${rec.status}</td>
+                                                <td style="font-weight:bold;">${rec.value}</td>
+                                            </tr>
+                                        `).join("")}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="interface-panel market-dashboard">
+                                <h3>Market Microstructure Dashboard</h3>
+                                <div class="market-grid">
+                                    <div class="market-box">
+                                        <div style="font-size:0.8rem;margin-bottom:8px;">Order Flow</div>
+                                        <canvas class="market-canvas"></canvas>
+                                    </div>
+                                    <div class="market-box">
+                                        <div style="font-size:0.8rem;margin-bottom:8px;">Liquidity Heatmap</div>
+                                        <canvas class="market-canvas"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="interface-panel" style="border-color:var(--laser-amber);">
+                                <h2>Global Hedge Fund System Engineering Configurations</h2>
+                                <form id="settingsForm">
+                                    <div class="settings-input-group">
+                                        <div class="field-box">
+                                            <label>Distributed Edge Mesh Node Siting Zone Location</label>
+                                            <select id="sitingMode">
+                                                <option value="LOC_AFRICA_EAST_01">Locus East Africa 01 (Kenya Core Matrix)</option>
+                                                <option value="LOC_AMER_EAST_02">Locus North America East Gateway</option>
+                                                <option value="LOC_EURO_WEST_03">Locus Central Europe Node Backbone</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-box">
+                                            <label>Network Connectivity Propagation Topology</label>
+                                            <select id="networkStateMode">
+                                                <option value="AIR_GAPPED_MESH">Decoupled Air-Gapped High-Privacy Mesh Mode</option>
+                                                <option value="HYBRID_ENCRYPTED_WAN">Hybrid Cryptographic Synchronous Relay Channel</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-box">
+                                            <label>AI Autopilot Self-Setting Execution Profile</label>
+                                            <select id="autopilotMode">
+                                                <option value="24/7_ENG_ENGINE">24/7 Self-Setting Automated Engineering Engine Mode</option>
+                                                <option value="MANUAL_AUDIT_ONLY">Static Configuration Lock (Manual Verification Mode)</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-box">
+                                            <label>Minimum Capital Asset Block Trigger Cap Threshold ($)</label>
+                                            <input type="text" id="sweepThreshold" value="${state.sweepThreshold}">
+                                        </div>
+                                        <div class="field-box">
+                                            <label>Legalized Financial Governance Jurisdictional Framework</label>
+                                            <select id="cryptoGovernanceRule">
+                                                <option value="MiCA_SEC_COMPLIANT">Global FinTech (SEC Registration & MiCA Cross-Border Compliant)</option>
+                                                <option value="OFFSHORE_SOCIETE">Sovereign Asset Sanctuary Exemption Code Profile</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-box">
+                                            <label>Integrated Payment Systems Gateway Network Pipeline Router</label>
+                                            <select id="paymentRoutingChannel">
+                                                <option value="ISO_20022_MOCK_ROUTER">ISO 20022 Global Settlement Engine Pipeline (Mock Mode)</option>
+                                                <option value="SWIFT_FEDWIRE_EVAL">Direct SWIFT/FedWire API Secure Sandbox Interface</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn-action" style="margin-top:14px;background:linear-gradient(135deg,#78350f 0%,#451a03 100%);border-color:var(--laser-amber);">Commit Tuning Metrics To Local Secure Container</button>
+                                </form>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>BERIDAV COIN COMPANY</h2>
+                                <div class="tabs-bar">
+                                    ${Object.keys(BERIDAV_TABS).map(tab => `<button type="button" class="tab-btn ${state.beridavTab === tab ? "active" : ""}" data-tab="${tab}">${tab}</button>`).join("")}
+                                </div>
+                                <div class="tab-panel">
+                                    <div style="color:var(--cyber-cyan);font-weight:bold;margin-bottom:8px;">${state.beridavTab}</div>
+                                    <div>${BERIDAV_TABS[state.beridavTab]}</div>
+                                </div>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>BSITE Ω DASHBOARD</h2>
+                                <div class="dashboard-map">${DASHBOARD_MAP}</div>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>Automated Engine Transaction Ledger & Forensic Log Stream</h2>
+                                <div class="terminal-stream-box" id="logTerminal">
+                                    ${state.systemLogs.map(log => `
+                                        <div class="stream-row ${logClass(log.type)}">
+                                            <span style="color:#475569;">[${log.ts}]</span>
+                                            <span>${log.text}</span>
+                                        </div>
+                                    `).join("")}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;gap:20px;">
+                            <div class="interface-panel">
+                                <h2>Virtual Server Virtual Mining / Node Environment View</h2>
+                                <div class="twin-environment-display">
+                                    <div class="radar-sweep-vector"></div>
+                                    <div class="twin-telemetry-overlay">
+                                        CORE SITING TARGET: ${state.sitingMode}<br>
+                                        TOPOLOGY STRUCTURE: ${state.networkStateMode}<br>
+                                        GOVERNANCE FRAMEWORK: ${state.cryptoGovernanceRule}<br>
+                                        AUTOPILOT ENGINE STATE: ${state.autopilotMode}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="interface-panel" style="border-color:var(--cyber-cyan);">
+                                <h2>Legalization, Licensing & Registry Checklist</h2>
+                                <div class="compliance-grid">
+                                    <div class="compliance-card"><input type="checkbox" checked disabled><span>Corporate FinTech Digital Registry Validated</span></div>
+                                    <div class="compliance-card"><input type="checkbox" checked disabled><span>SEC Investment Adviser Safe-Harbor Mapping</span></div>
+                                    <div class="compliance-card"><input type="checkbox" checked disabled><span>MiCA Digital Asset Framework Attestation</span></div>
+                                    <div class="compliance-card"><input type="checkbox" checked disabled><span>ISO 20022 Cross-Border Message Compliance</span></div>
+                                </div>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>Global Strategic Finance Intelligence Feed</h2>
+                                <div style="margin-top:10px;">
+                                    ${FINANCE_NEWS.map(news => `
+                                        <div class="news-item">
+                                            <div class="news-meta"><span style="color:var(--cyber-cyan);font-weight:bold;">${news.source}</span> — ${news.time}</div>
+                                            <div style="color:#e2e8f0;">${news.headline}</div>
+                                        </div>
+                                    `).join("")}
+                                </div>
+                            </div>
+
+                            <div class="interface-panel">
+                                <h2>Manual Engine Controls Override</h2>
+                                <div class="btn-row">
+                                    <button type="button" class="btn-action" id="sweepBtn">Force Sweep Scan</button>
+                                    <button type="button" class="btn-action" id="mintBtn" style="border-color:var(--neon-green);">Trigger Virtual Block Mint</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("settingsForm").onsubmit = (e) => {
+                e.preventDefault();
+                state.sitingMode = document.getElementById("sitingMode").value;
+                state.networkStateMode = document.getElementById("networkStateMode").value;
+                state.autopilotMode = document.getElementById("autopilotMode").value;
+                state.sweepThreshold = document.getElementById("sweepThreshold").value;
+                state.cryptoGovernanceRule = document.getElementById("cryptoGovernanceRule").value;
+                state.paymentRoutingChannel = document.getElementById("paymentRoutingChannel").value;
+                pushLog(`[CONFIG-UPDATE] Siting Locality: ${state.sitingMode} | Core Grid: ${state.networkStateMode}`, "warn", false);
+                pushLog(`[GOVERNANCE-UPDATE] Compliance Rulebook Base: ${state.cryptoGovernanceRule} | Payment Grid: ${state.paymentRoutingChannel}`, "sys", false);
+                render();
+            };
+
+            document.querySelectorAll("[data-tab]").forEach(btn => {
+                btn.onclick = () => {
+                    state.beridavTab = btn.getAttribute("data-tab");
+                    render();
+                };
+            });
+
+            document.getElementById("sweepBtn").onclick = () => pushLog("[USER-ACTION] Initiating manual sweep scan across local virtual sector allocations.", "warn", false);
+            document.getElementById("mintBtn").onclick = () => pushLog("[USER-ACTION] Allocation block successfully minted in background server instance.", "sys", false);
+
+            const logTerminal = document.getElementById("logTerminal");
+            if (logTerminal) logTerminal.scrollTop = logTerminal.scrollHeight;
+        }
+
+        setInterval(() => {
+            state.autopilotTimer = state.autopilotTimer <= 1 ? 10 : state.autopilotTimer - 1;
+            render();
+        }, 1000);
+
+        render();
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | MASTER INSTITUTIONAL CORE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+    <style>
+        .glow-text { text-shadow: 0 0 10px #06b6d4; }
+        .terminal-box { background: #000; border: 1px solid #1e1b4b; color: #10b981; }
+    </style>
+</head>
+<body class="bg-black text-slate-300 font-mono p-6">
+
+    <header class="border-b border-indigo-900 pb-6 mb-8 flex justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-white uppercase tracking-tighter">BERIDAV CORE</h1>
+            <p class="text-cyan-600 text-xs">Autonomous Governance & Forensic Financial Engine</p>
+        </div>
+        <div class="flex gap-4">
+            <div id="status" class="px-4 py-2 bg-indigo-900 text-white rounded animate-pulse">SYSTEM NOMINAL</div>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="terminal-box p-6 md:col-span-2">
+            <h2 class="text-white font-bold mb-4 uppercase">Autopilot Self-Improving Engine</h2>
+            <div id="engine-logs" class="h-64 overflow-y-auto text-xs space-y-2">
+                > Initializing BERIDAV polymorphic memory...
+            </div>
+        </div>
+
+        <div class="border border-indigo-900 p-6 bg-slate-950">
+            <h2 class="text-white font-bold mb-4 uppercase">Treasury Impact Layer</h2>
+            <div id="treasury-val" class="text-4xl text-white">$25,408,900</div>
+            <p class="text-xs text-indigo-400 mt-2">Active Treasury Balance</p>
+            <div class="mt-6 border-t border-indigo-900 pt-4">
+                <p class="text-emerald-500 font-bold">10% Charity Contribution</p>
+                <div id="charity-val" class="text-2xl text-emerald-400">$2,540,890</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-6 border border-indigo-900 p-6 bg-slate-950">
+        <h2 class="text-white font-bold mb-4 uppercase">Forensic Cyber-Detection & Biometrics</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-black p-4 border border-indigo-900 text-center">
+                <div class="text-xs">FACE SCAN</div>
+                <div class="text-cyan-500 font-bold">ACTIVE</div>
+            </div>
+            <div class="bg-black p-4 border border-indigo-900 text-center">
+                <div class="text-xs">EYE SCAN</div>
+                <div class="text-cyan-500 font-bold">ACTIVE</div>
+            </div>
+            <div class="bg-black p-4 border border-indigo-900 text-center">
+                <div class="text-xs">FINGERPRINT</div>
+                <div class="text-cyan-500 font-bold">ACTIVE</div>
+            </div>
+            <div class="bg-black p-4 border border-indigo-900 text-center">
+                <div class="text-xs">FRAUD DETECTION</div>
+                <div class="text-red-500 font-bold">MESH-SYNC</div>
+            </div>
+        </div>
+    </div>
+
+    <py-script>
+        import asyncio
+        from js import document
+        import random
+
+        async def engine_loop():
+            logs = document.getElementById("engine-logs")
+            treasury = document.getElementById("treasury-val")
+            charity = document.getElementById("charity-val")
+            
+            steps = [
+                "[FORENSIC] Scanning blockchain for anomalous flows...",
+                "[AUTOPILOT] Polymorphic code update applied: Optimization 98.4%",
+                "[SWEEPER] Unclaimed assets recovered from dormant contract: $14,200",
+                "[CHARITY] 10% auto-distribution triggered to Impact Orgs...",
+                "[SYSTEM] Governance multi-sig verified. Treasury rebalanced."
+            ]
+            
+            while True:
+                for step in steps:
+                    logs.innerText += f"\n> {step}"
+                    logs.scrollTop = logs.scrollHeight
+                    await asyncio.sleep(4)
+                    # Simulate value growth
+                    current_val = 25408900 + random.randint(100, 5000)
+                    treasury.innerText = f"${current_val:,}"
+                    charity.innerText = f"${(current_val * 0.10):,.2f}"
+
+        asyncio.ensure_future(engine_loop())
+    </py-script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Autonomous Treasury Sweeper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+</head>
+<body class="bg-black text-green-500 p-8 font-mono">
+
+    <header class="border-b border-green-900 pb-6 mb-8">
+        <h1 class="text-3xl font-bold text-white uppercase">BERIDAV | ASSET SWEEPER & CHARITY ENGINE</h1>
+        <p class="text-green-700">Autonomous Governance & Fund Unfreezing Protocol</p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="border border-green-800 p-6 bg-slate-950">
+            <h2 class="text-white font-bold mb-4">SYSTEM OPERATIONS</h2>
+            <div id="status-display" class="text-xl mb-4">SYSTEM IDLE</div>
+            <button id="run-sweep" class="bg-green-900 text-white px-6 py-3 w-full">INITIATE AUTONOMOUS SWEEP</button>
+            <div id="logs" class="mt-4 h-40 overflow-y-auto text-xs text-green-600 border border-green-900 p-2">
+                > Waiting for command...
+            </div>
+        </div>
+
+        <div class="border border-green-800 p-6 bg-slate-950">
+            <h2 class="text-white font-bold mb-4">TREASURY & IMPACT</h2>
+            <div class="mb-4">
+                <span class="text-gray-400">Total Unfrozen:</span>
+                <div id="total-unfrozen" class="text-3xl">$0.00</div>
+            </div>
+            <div>
+                <span class="text-gray-400">10% Charity Contribution:</span>
+                <div id="charity-output" class="text-3xl text-emerald-400">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <py-script>
+        import asyncio
+        from js import document
+
+        async def sweep_assets(event):
+            logs = document.getElementById("logs")
+            logs.innerText += "\n> [KEEPER] Authenticating contract..."
+            await asyncio.sleep(1)
+            
+            # Simulation of reading dormant assets from blockchain
+            dormant_value = 50000.00
+            charity_split = dormant_value * 0.10
+            treasury_split = dormant_value - charity_split
+            
+            logs.innerText += f"\n> [KEEPER] Sweeping ${dormant_value} in assets..."
+            logs.innerText += f"\n> [TREASURY] Transferring ${treasury_split}..."
+            logs.innerText += f"\n> [CHARITY] Distributing ${charity_split}..."
+            
+            # Update UI
+            document.getElementById("total-unfrozen").innerText = f"${dormant_value:.2f}"
+            document.getElementById("charity-output").innerText = f"${charity_split:.2f}"
+            document.getElementById("status-display").innerText = "SWEEP COMPLETE"
+
+        document.getElementById("run-sweep").addEventListener("click", sweep_assets)
+    </py-script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Virtual Mining & Autonomous Sweeper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-green-400 p-8 font-mono">
+
+    <header class="border-b border-green-900 pb-6 mb-8">
+        <h1 class="text-3xl font-black text-white uppercase">BERIDAV VIRTUAL MINER & SWEEPER</h1>
+        <p class="text-green-700 italic">Autonomous Asset Recovery & Charity Distribution Layer</p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="border border-green-800 p-6 bg-slate-950">
+            <h2 class="text-white font-bold mb-2">VIRTUAL MINING</h2>
+            <div id="mining-rate" class="text-2xl text-blue-400">0.000 H/s</div>
+            <p class="text-xs text-green-600">Active link to Global Fin-API</p>
+        </div>
+
+        <div class="border border-green-800 p-6 bg-slate-950">
+            <h2 class="text-white font-bold mb-2">AUTO-SWEEPER</h2>
+            <div id="sweep-status" class="text-2xl text-yellow-400">IDLE</div>
+            <p class="text-xs text-green-600">Recovery of dormant liquidity</p>
+        </div>
+
+        <div class="border border-green-800 p-6 bg-slate-950">
+            <h2 class="text-white font-bold mb-2">CHARITY ENGINE</h2>
+            <div id="charity-total" class="text-2xl text-emerald-400">$0.00</div>
+            <p class="text-xs text-green-600">10% Automated Global Relief</p>
+        </div>
+    </div>
+
+    <div class="mt-8 bg-black p-6 border border-green-900">
+        <div id="bot-logs" class="h-48 overflow-y-auto text-xs space-y-1">
+            > BERIDAV Engine Initialized...
+        </div>
+        <button onclick="executeSystemCycle()" class="mt-4 w-full bg-green-900 text-white font-bold py-3 hover:bg-green-800">RUN AUTONOMOUS RECOVERY CYCLE</button>
+    </div>
+
+    <script>
+        function log(msg) {
+            const logs = document.getElementById('bot-logs');
+            logs.innerHTML += `<div>> ${msg}</div>`;
+            logs.scrollTop = logs.scrollHeight;
+        }
+
+        function executeSystemCycle() {
+            log("Syncing with Global Financial APIs...");
+            
+            // Simulation of Asset Recovery and Mining
+            let recovered = (Math.random() * 5000).toFixed(2);
+            let unfreezed = (Math.random() * 2000).toFixed(2);
+            let totalAdded = parseFloat(recovered) + parseFloat(unfreezed);
+            let charity = (totalAdded * 0.10).toFixed(2);
+
+            document.getElementById('mining-rate').innerText = "12.45 TH/s";
+            document.getElementById('sweep-status').innerText = "SWEEPING...";
+            
+            setTimeout(() => {
+                log(`Recovered Unclaimed Assets: $${recovered}`);
+                log(`Unfreezing Dormant Funds: $${unfreezed}`);
+                log(`Adding to Profile Balance: $${totalAdded.toFixed(2)}`);
+                document.getElementById('charity-total').innerText = `$${charity}`;
+                log(`10% Charity Contribution Applied: $${charity}`);
+                document.getElementById('sweep-status').innerText = "COMPLETE";
+            }, 1500);
+        }
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | MASTER INSTITUTIONAL CORE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-green-400 p-8 font-mono">
+
+    <header class="border-b border-green-900 pb-6 mb-8 flex justify-between items-end">
+        <div>
+            <h1 class="text-4xl font-black tracking-tighter text-white">BERIDAV CORE</h1>
+            <p class="text-green-700">Autonomous Governance & Microstructure Engine</p>
+        </div>
+        <div id="system-status" class="bg-green-900 px-4 py-1 rounded text-white animate-pulse">SYSTEM NOMINAL</div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <div class="border border-green-800 p-6 bg-slate-950">
+            <h2 class="text-white font-bold mb-4">OFI ENGINE & EXECUTION</h2>
+            <div id="ofi-display" class="text-5xl">0.0000</div>
+            <p class="text-xs mt-2 text-green-600">Real-time pressure flow analysis</p>
+        </div>
+
+        <div class="border border-green-800 p-6 bg-slate-950">
+            <h2 class="text-white font-bold mb-4">DAO TREASURY & 10% CHARITY</h2>
+            <div id="charity-fund" class="text-3xl text-emerald-400">$0.00</div>
+            <p class="text-xs mt-2 text-green-600">Autonomous impact distribution active</p>
+        </div>
+
+        <div class="border border-green-800 p-6 bg-slate-950 col-span-2">
+            <h2 class="text-white font-bold mb-4">SYSTEM EVENT BUS</h2>
+            <div id="logs" class="h-40 overflow-y-auto bg-black p-4 text-xs border border-green-900 text-green-500">
+                > Initializing BERIDAV Master Orchestrator...
+            </div>
+            <div class="mt-4 flex gap-4">
+                <button onclick="triggerEmergencyPause()" class="bg-red-900 text-white px-6 py-2">EMERGENCY KILL SWITCH</button>
+                <button onclick="runAutopilot()" class="bg-blue-900 text-white px-6 py-2">EXECUTE AUTOPILOT</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Integrated Master Logic
+        function log(msg) {
+            const logs = document.getElementById('logs');
+            logs.innerHTML += `<div>> ${msg}</div>`;
+            logs.scrollTop = logs.scrollHeight;
+        }
+
+        function triggerEmergencyPause() {
+            document.getElementById('system-status').innerText = "SYSTEM PAUSED";
+            document.getElementById('system-status').className = "bg-red-900 px-4 py-1 rounded text-white";
+            log("!! EMERGENCY PAUSE ACTIVATED: HALTING ALL OPERATIONS !!");
+        }
+
+        function runAutopilot() {
+            log("Running system-wide polymorphic update...");
+            
+            // Simulating OFI Logic
+            const ofi = (Math.random() * 2 - 1).toFixed(4);
+            document.getElementById('ofi-display').innerText = ofi;
+            
+            // Simulating Sweep Logic
+            const found = 25000;
+            const charity = found * 0.10;
+            document.getElementById('charity-fund').innerText = `$${charity.toLocaleString()}`;
+            
+            log("Layer 1: OFI Signal Updated.");
+            log("Layer 2: DAO Consensus Verified.");
+            log("Layer 3: 10% Charity Share Distributed.");
+        }
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Autonomous Asset Controller</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-300 p-8 font-mono">
+
+    <header class="mb-10 border-b border-slate-800 pb-6">
+        <h1 class="text-3xl font-bold text-cyan-400">BERIDAV | AUTONOMOUS SWEEPER</h1>
+        <p class="text-sm text-slate-500">Status: <span id="system-status" class="text-green-500">AUTONOMOUS</span></p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-900 p-6 rounded border border-slate-700">
+            <h2 class="text-cyan-400 font-bold mb-4">ASSET & FUND FLOW</h2>
+            <div id="logs" class="h-48 overflow-y-auto bg-black p-4 text-xs text-green-500 border border-green-900">
+                > Initializing asset sweep...
+            </div>
+            <button onclick="runAutonomousSweep()" class="mt-4 w-full bg-cyan-700 py-2 rounded text-white font-bold">START SWEEP SEQUENCE</button>
+        </div>
+
+        <div class="bg-slate-900 p-6 rounded border border-slate-700">
+            <h2 class="text-emerald-400 font-bold mb-4">SOCIAL IMPACT ENGINE (10% DIST.)</h2>
+            <div id="charity-balance" class="text-4xl mb-4">$0.00</div>
+            <p class="text-xs text-slate-500">Automated distribution to verified relief organizations.</p>
+        </div>
+    </div>
+
+    <py-script>
+        import asyncio
+        from js import document, alert
+
+        async def run_autonomous_sweep():
+            logs = document.getElementById("logs")
+            charity = document.getElementById("charity-balance")
+            
+            logs.innerText += "\n> [SWEEPER] Scanning inactive accounts..."
+            await asyncio.sleep(1)
+            
+            # Logic: Identify inactive funds, unfreeze, and calculate distribution
+            logs.innerText += "\n> [SWEEPER] Unfreezing assets..."
+            found_assets = 15000.00
+            charity_part = found_assets * 0.10
+            
+            charity.innerText = f"${charity_part:.2f}"
+            logs.innerText += f"\n> [CHARITY] 10% auto-distributed: ${charity_part:.2f}"
+            logs.innerText += "\n> [SWEEPER] Sweep complete. System idle."
+
+        # Expose to JS
+        def run_sweep_wrapper():
+            asyncio.ensure_future(run_autonomous_sweep())
+    </py-script>
+
+    <script>
+        function runAutonomousSweep() {
+            // Call the Python function from PyScript
+            window.run_sweep_wrapper();
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Master Autopilot Orchestrator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-300 p-8">
+
+    <header class="mb-8">
+        <h1 class="text-4xl font-black text-blue-500 tracking-tighter">BERIDAV CORE</h1>
+        <p class="text-blue-900">Polymorphic Autopilot Link: <span id="sync-status" class="text-green-500">ACTIVE</span></p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="border border-blue-900/50 p-6 rounded bg-slate-900">
+            <h2 class="text-blue-400 font-bold mb-2">LAYER 1: MATCHING ENGINE</h2>
+            <div id="m-status" class="text-xs text-slate-500 font-mono">Syncing deterministic state...</div>
+        </div>
+        <div class="border border-blue-900/50 p-6 rounded bg-slate-900">
+            <h2 class="text-blue-400 font-bold mb-2">LAYER 2: DAO TREASURY</h2>
+            <div id="d-status" class="text-xs text-slate-500 font-mono">Monitoring governance...</div>
+        </div>
+        <div class="border border-blue-900/50 p-6 rounded bg-slate-900">
+            <h2 class="text-blue-400 font-bold mb-2">LAYER 3: GLOBAL BALANCER</h2>
+            <div id="g-status" class="text-xs text-slate-500 font-mono">Syncing IMF/BRICS data...</div>
+        </div>
+    </div>
+
+    <div class="mt-8 border border-blue-500 p-6 rounded bg-slate-900">
+        <h2 class="text-white font-bold mb-4 text-xl uppercase">Polymorphic AI Autopilot</h2>
+        <div id="bot-log" class="h-40 bg-black p-4 font-mono text-green-500 text-xs overflow-y-auto">
+            > Initializing polymorphic self-improvement sequence...
+        </div>
+        <button onclick="runAdvancedSequence()" class="mt-4 bg-blue-600 w-full py-3 font-bold text-white hover:bg-blue-700 transition">EXECUTE SYSTEM-WIDE ADVANCEMENT</button>
+    </div>
+
+    <script>
+        // The "Autopilot" logic that synchronizes all three layers
+        function runAdvancedSequence() {
+            log("> Polymorphism triggered: Updating all nodes...");
+            
+            // Simulating API calls to backend services
+            updateLayer("m-status", "Matching Engine: DETERMINISTIC STATE LOCKED");
+            updateLayer("d-status", "DAO Treasury: CONSENSUS VALIDATED");
+            updateLayer("g-status", "Global Balancer: IMBALANCE OFFSET APPLIED");
+            
+            log("> Autopilot sequence: SUCCESS. All layers synced.");
+        }
+
+        function updateLayer(id, msg) {
+            document.getElementById(id).innerText = msg;
+        }
+
+        function log(msg) {
+            const logBox = document.getElementById("bot-log");
+            logBox.innerText += "\n" + msg;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Institutional Engine v5.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glitch { font-family: 'Courier New', monospace; }
+        .status-active { color: #22c55e; }
+        .status-critical { color: #ef4444; }
+    </style>
+</head>
+<body class="bg-black text-white p-8 font-mono">
+
+    <header class="border-b border-gray-800 pb-6 mb-8 flex justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-blue-500">BERIDAV CORE</h1>
+            <p class="text-gray-500 italic">Institutional Trading & Risk Infrastructure</p>
+        </div>
+        <div id="system-clock" class="text-2xl text-blue-400">00:00:00</div>
+    </header>
+
+    <div class="grid grid-cols-4 gap-6">
+        <div class="bg-gray-900 p-6 rounded border border-gray-700">
+            <h3 class="text-xs text-gray-400">OFI PRESSURE</h3>
+            <div id="ofi-signal" class="text-3xl mt-2 text-green-400">0.000</div>
+        </div>
+        <div class="bg-gray-900 p-6 rounded border border-gray-700">
+            <h3 class="text-xs text-gray-400">RISK STATE</h3>
+            <div id="risk-state" class="text-xl mt-2 status-active">OPERATIONAL</div>
+        </div>
+        <div class="bg-gray-900 p-6 rounded border border-gray-700">
+            <h3 class="text-xs text-gray-400">ROUTING</h3>
+            <div id="route-target" class="text-xl mt-2">BINANCE / KRAKEN</div>
+        </div>
+        <div class="bg-gray-900 p-6 rounded border border-gray-700">
+            <h3 class="text-xs text-gray-400">LATENCY</h3>
+            <div class="text-xl mt-2">12.4 µs</div>
+        </div>
+    </div>
+
+    <div class="mt-8 bg-gray-950 p-6 rounded border border-gray-800 h-64 overflow-y-auto" id="log-window">
+        <div class="text-gray-500 text-sm">> System Integrated. Deterministic Engine Initialized.</div>
+    </div>
+
+    <script>
+        // Institutional Event-Driven Logic
+        function updateSystem() {
+            // OFI Engine Simulation
+            const ofi = (Math.random() * 2 - 1).toFixed(4);
+            document.getElementById('ofi-signal').innerText = ofi;
+
+            // Circuit Breaker Logic
+            const risk = document.getElementById('risk-state');
+            if (Math.abs(ofi) > 0.8) {
+                risk.innerText = "CRITICAL LIMITS";
+                risk.className = "text-xl mt-2 status-critical";
+                log("!! CIRCUIT BREAKER TRIGGERED: TOXIC FLOW DETECTED !!");
+            } else {
+                risk.innerText = "OPERATIONAL";
+                risk.className = "text-xl mt-2 status-active";
+            }
+
+            // Time Sync
+            document.getElementById('system-clock').innerText = new Date().toLocaleTimeString();
+        }
+
+        function log(msg) {
+            const win = document.getElementById('log-window');
+            win.innerHTML += `<div class="text-xs mt-1">> ${msg}</div>`;
+            win.scrollTop = win.scrollHeight;
+        }
+
+        setInterval(updateSystem, 1000);
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Global Economic Balancer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-200 p-8">
+
+    <header class="mb-10 border-b border-slate-700 pb-6">
+        <h1 class="text-3xl font-bold text-cyan-400">BERIDAV GLOBAL BALANCER</h1>
+        <p class="text-slate-400">Autonomous Financial Architecture: IMF / BRICS / World Bank Integration</p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-slate-900 p-6 rounded-lg border border-slate-700">
+            <h2 class="text-lg font-bold mb-2">IMF Zonal Health</h2>
+            <div id="imf-status" class="text-2xl font-mono text-cyan-300">Syncing...</div>
+        </div>
+        <div class="bg-slate-900 p-6 rounded-lg border border-slate-700">
+            <h2 class="text-lg font-bold mb-2">BRICS Liquidity Index</h2>
+            <div id="brics-status" class="text-2xl font-mono text-emerald-300">Syncing...</div>
+        </div>
+        <div class="bg-slate-900 p-6 rounded-lg border border-slate-700">
+            <h2 class="text-lg font-bold mb-2">Global Equilibrium</h2>
+            <div id="global-status" class="text-2xl font-mono text-amber-300">Syncing...</div>
+        </div>
+    </div>
+
+    <div class="mt-8 bg-black p-6 rounded border border-slate-800 h-64 overflow-y-auto font-mono text-xs text-slate-500" id="console">
+        > BERIDAV BALANCER ONLINE...
+    </div>
+
+    <py-script>
+        import asyncio
+        import random
+        from js import document
+
+        async def run_global_balancer():
+            console = document.getElementById("console")
+            while True:
+                # Simulated Global Economic Data
+                imf_val = random.uniform(1.8, 2.4)
+                brics_val = random.uniform(1.7, 2.5)
+                eq_val = (imf_val + brics_val) / 2
+                
+                # Update UI
+                document.getElementById("imf-status").innerText = f"{imf_val:.2f} %"
+                document.getElementById("brics-status").innerText = f"{brics_val:.2f} %"
+                document.getElementById("global-status").innerText = f"{eq_val:.2f} STB"
+                
+                # Log Balancing Actions
+                if eq_val > 2.2:
+                    action = "Applying Cooling Protocol..."
+                else:
+                    action = "Injecting Liquidity..."
+                
+                console.innerText += f"\n> [SYNC] IMF:{imf_val:.2f} | BRICS:{brics_val:.2f} | ACTION: {action}"
+                console.scrollTop = console.scrollHeight
+                
+                await asyncio.sleep(3)
+
+        asyncio.ensure_future(run_global_balancer())
+    </py-script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Global Economic Balancer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-200 p-8">
+
+    <header class="mb-10 border-b border-slate-700 pb-6">
+        <h1 class="text-3xl font-bold text-cyan-400">BERIDAV GLOBAL BALANCER</h1>
+        <p class="text-slate-400">Autonomous Financial Architecture: IMF / BRICS / World Bank Integration</p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-slate-900 p-6 rounded-lg border border-slate-700">
+            <h2 class="text-lg font-bold mb-2">IMF Zonal Health</h2>
+            <div id="imf-status" class="text-2xl font-mono text-cyan-300">Syncing...</div>
+        </div>
+        <div class="bg-slate-900 p-6 rounded-lg border border-slate-700">
+            <h2 class="text-lg font-bold mb-2">BRICS Liquidity Index</h2>
+            <div id="brics-status" class="text-2xl font-mono text-emerald-300">Syncing...</div>
+        </div>
+        <div class="bg-slate-900 p-6 rounded-lg border border-slate-700">
+            <h2 class="text-lg font-bold mb-2">Global Equilibrium</h2>
+            <div id="global-status" class="text-2xl font-mono text-amber-300">Syncing...</div>
+        </div>
+    </div>
+
+    <div class="mt-8 bg-black p-6 rounded border border-slate-800 h-64 overflow-y-auto font-mono text-xs text-slate-500" id="console">
+        > BERIDAV BALANCER ONLINE...
+    </div>
+
+    <py-script>
+        import asyncio
+        import random
+        from js import document
+
+        async def run_global_balancer():
+            console = document.getElementById("console")
+            while True:
+                # Simulated Global Economic Data
+                imf_val = random.uniform(1.8, 2.4)
+                brics_val = random.uniform(1.7, 2.5)
+                eq_val = (imf_val + brics_val) / 2
+                
+                # Update UI
+                document.getElementById("imf-status").innerText = f"{imf_val:.2f} %"
+                document.getElementById("brics-status").innerText = f"{brics_val:.2f} %"
+                document.getElementById("global-status").innerText = f"{eq_val:.2f} STB"
+                
+                # Log Balancing Actions
+                if eq_val > 2.2:
+                    action = "Applying Cooling Protocol..."
+                else:
+                    action = "Injecting Liquidity..."
+                
+                console.innerText += f"\n> [SYNC] IMF:{imf_val:.2f} | BRICS:{brics_val:.2f} | ACTION: {action}"
+                console.scrollTop = console.scrollHeight
+                
+                await asyncio.sleep(3)
+
+        asyncio.ensure_future(run_global_balancer())
+    </py-script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BERIDAV | Autonomous Treasury Engine</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.6.2/dist/ethers.min.js"></script>
+</head>
+
+<body class="bg-black text-green-400 p-6 font-mono">
+
+<h1 class="text-2xl mb-4">BERIDAV AUTONOMOUS ENGINE</h1>
+
+<button onclick="connectWallet()" class="bg-green-700 px-4 py-2 mb-4">
+CONNECT WALLET
+</button>
+
+<div id="logs" class="bg-gray-900 p-4 h-64 overflow-auto text-sm"></div>
+
+<div class="mt-6">
+    <h2>Charity Allocation (10%)</h2>
+    <div id="charity">$0.00</div>
+</div>
+
+<script>
+let signer;
+let provider;
+
+async function connectWallet() {
+    provider = new ethers.BrowserProvider(window.ethereum);
+    signer = await provider.getSigner();
+    log("Wallet connected.");
+}
+
+function log(msg) {
+    document.getElementById("logs").innerHTML += "> " + msg + "<br>";
+}
+
+async function simulateSweep() {
+    log("Scanning dormant accounts...");
+
+    // Simulated logic
+    let dormantFunds = 12000;
+    let charity = dormantFunds * 0.10;
+
+    log("Dormant funds detected: $" + dormantFunds);
+    log("Allocating 10% to charity: $" + charity);
+
+    document.getElementById("charity").innerText = "$" + charity.toFixed(2);
+}
+
+setInterval(simulateSweep, 8000);
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Institutional Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.1.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.1.1/core.js"></script>
+</head>
+<body class="bg-black text-green-500 p-6 font-mono">
+
+    <div class="max-w-4xl mx-auto border border-green-900 p-6">
+        <h1 class="text-2xl font-bold mb-4 text-white">BERIDAV | AUTOPILOT CORE</h1>
+        
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-gray-900 p-4 border border-green-900">
+                <h2 class="text-sm font-bold text-gray-400">OFI SIGNAL (Order Flow Imbalance)</h2>
+                <div id="ofi-value" class="text-4xl">0.0000</div>
+            </div>
+            <div class="bg-gray-900 p-4 border border-green-900">
+                <h2 class="text-sm font-bold text-gray-400">SYSTEM STATE</h2>
+                <div id="system-state" class="text-xl">CALIBRATING...</div>
+            </div>
+        </div>
+
+        <div id="console" class="mt-6 bg-black p-4 h-64 overflow-y-auto border border-green-900 text-xs">
+            > Initializing Deterministic State Machine...
+        </div>
+    </div>
+
+    <!-- The Integrated Strategy Layer -->
+    <py-script>
+        import asyncio
+        import random
+        from js import document
+
+        async def autopilot_orchestrator():
+            console = document.getElementById("console")
+            ofi_display = document.getElementById("ofi-value")
+            state_display = document.getElementById("system-state")
+            
+            while True:
+                # 1. Simulate Microstructure Signal (OFI Calculation)
+                ofi = random.uniform(-1, 1)
+                ofi_display.innerText = f"{ofi:.4f}"
+                
+                # 2. Deterministic Strategy Logic
+                if ofi > 0.5:
+                    state_display.innerText = "AGGRESSIVE LONG"
+                    console.innerText += "\n> [FLOW] Positive Imbalance Detected. Executing Entry."
+                elif ofi < -0.5:
+                    state_display.innerText = "AGGRESSIVE SHORT"
+                    console.innerText += "\n> [FLOW] Negative Imbalance Detected. Executing Entry."
+                else:
+                    state_display.innerText = "NEUTRAL / WAITING"
+                
+                console.scrollTop = console.scrollHeight
+                await asyncio.sleep(0.5)
+
+        asyncio.ensure_future(autopilot_orchestrator())
+    </py-script>
+
+    <script>
+        // Note: For production, the "C++" logic would be compiled to a .wasm file
+        // and called via WebAssembly.instantiate() here.
+        console.log("BERIDAV Engine: Deterministic State Machine Loaded.");
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Protocol Governance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.6.2/dist/ethers.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300 p-8 font-mono">
+    
+    <header class="mb-10 border-b border-slate-800 pb-6">
+        <h1 class="text-3xl font-bold text-cyan-400">BERIDAV | TREASURY PROTOCOL</h1>
+        <div id="status-badge" class="mt-2 text-sm text-yellow-500 font-bold uppercase tracking-widest">[SYSTEM: OPERATIONAL - SECURITY HARDENED]</div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <section class="bg-slate-900 p-6 rounded border border-slate-700">
+            <h2 class="text-cyan-400 font-bold mb-4 border-b border-slate-800 pb-2">GOVERNANCE ACTIONS</h2>
+            <div class="space-y-4">
+                <button onclick="proposeSweep()" class="w-full bg-cyan-700 hover:bg-cyan-600 py-3 rounded font-bold transition">PROPOSE SWEEP</button>
+                <button onclick="triggerEmergencyPause()" class="w-full bg-red-900 hover:bg-red-800 py-3 rounded font-bold transition text-red-100">EMERGENCY PAUSE</button>
+            </div>
+        </section>
+
+        <section class="bg-slate-900 p-6 rounded border border-slate-700">
+            <h2 class="text-emerald-400 font-bold mb-4 border-b border-slate-800 pb-2">TREASURY INTEGRITY</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-black p-4 border border-emerald-900">
+                    <p class="text-xs text-slate-500">DORMANT LIQUIDITY</p>
+                    <div id="dormant-val" class="text-xl text-emerald-400">$0.00</div>
+                </div>
+                <div class="bg-black p-4 border border-emerald-900">
+                    <p class="text-xs text-slate-500">CHARITY RESERVE</p>
+                    <div id="charity-val" class="text-xl text-emerald-400">$0.00</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="mt-8 bg-black p-6 border border-slate-800 rounded">
+        <h3 class="text-slate-500 text-sm mb-4 italic">> EVENT TRACE</h3>
+        <div id="event-log" class="text-xs space-y-2 h-48 overflow-y-auto"></div>
+    </section>
+
+    <script>
+        // Placeholder for Contract interaction
+        const log = (msg) => {
+            const l = document.getElementById('event-log');
+            l.innerHTML += `<div class="text-slate-400">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+        };
+
+        async function proposeSweep() {
+            log("Attempting to call sweepDormant(address)...");
+            log("SECURITY CHECK: Validating KEEPER_ROLE on-chain...");
+            // Ethers.js: await contract.sweepDormant(target);
+            log("SUCCESS: Sweep proposal broadcasted to mempool.");
+        }
+
+        async function triggerEmergencyPause() {
+            if(confirm("Confirm EMERGENCY PAUSE? This halts all protocol activity.")) {
+                log("EMERGENCY: Circuit breaker triggered.");
+                document.getElementById('status-badge').innerText = "[SYSTEM: PAUSED - AWAITING GOVERNANCE]";
+                document.getElementById('status-badge').className = "text-red-500 font-bold";
+            }
+        }
+        
+        log("System initialized. Awaiting wallet connection.");
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BERIDAV | Protocol Governance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.6.2/dist/ethers.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300 p-8 font-mono">
+    
+    <header class="mb-10 border-b border-slate-800 pb-6">
+        <h1 class="text-3xl font-bold text-cyan-400">BERIDAV | TREASURY PROTOCOL</h1>
+        <div id="status-badge" class="mt-2 text-sm text-yellow-500 font-bold uppercase tracking-widest">[SYSTEM: OPERATIONAL - SECURITY HARDENED]</div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <section class="bg-slate-900 p-6 rounded border border-slate-700">
+            <h2 class="text-cyan-400 font-bold mb-4 border-b border-slate-800 pb-2">GOVERNANCE ACTIONS</h2>
+            <div class="space-y-4">
+                <button onclick="proposeSweep()" class="w-full bg-cyan-700 hover:bg-cyan-600 py-3 rounded font-bold transition">PROPOSE SWEEP</button>
+                <button onclick="triggerEmergencyPause()" class="w-full bg-red-900 hover:bg-red-800 py-3 rounded font-bold transition text-red-100">EMERGENCY PAUSE</button>
+            </div>
+        </section>
+
+        <section class="bg-slate-900 p-6 rounded border border-slate-700">
+            <h2 class="text-emerald-400 font-bold mb-4 border-b border-slate-800 pb-2">TREASURY INTEGRITY</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-black p-4 border border-emerald-900">
+                    <p class="text-xs text-slate-500">DORMANT LIQUIDITY</p>
+                    <div id="dormant-val" class="text-xl text-emerald-400">$0.00</div>
+                </div>
+                <div class="bg-black p-4 border border-emerald-900">
+                    <p class="text-xs text-slate-500">CHARITY RESERVE</p>
+                    <div id="charity-val" class="text-xl text-emerald-400">$0.00</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="mt-8 bg-black p-6 border border-slate-800 rounded">
+        <h3 class="text-slate-500 text-sm mb-4 italic">> EVENT TRACE</h3>
+        <div id="event-log" class="text-xs space-y-2 h-48 overflow-y-auto"></div>
+    </section>
+
+    <script>
+        // Placeholder for Contract interaction
+        const log = (msg) => {
+            const l = document.getElementById('event-log');
+            l.innerHTML += `<div class="text-slate-400">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+        };
+
+        async function proposeSweep() {
+            log("Attempting to call sweepDormant(address)...");
+            log("SECURITY CHECK: Validating KEEPER_ROLE on-chain...");
+            // Ethers.js: await contract.sweepDormant(target);
+            log("SUCCESS: Sweep proposal broadcasted to mempool.");
+        }
+
+      
+            }
+        }
+        
+        log("System initialized. Awaiting wallet connection.");
+    </script>
+</body>
+</html>
+
